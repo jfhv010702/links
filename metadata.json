@@ -1,0 +1,6 @@
+{
+  "name": "Nexo Personal — Enlaces y Perfil",
+  "description": "Página web adaptativa para mostrar enlaces de redes sociales, textos e imágenes con vista pública de solo lectura y apartado privado de administración.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

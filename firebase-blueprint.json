@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Public profile configuration including persona texts, layout labels, theme accent, and primary image references.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name shown in the header and hero."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Public handle or tagline identifier."
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Headline role or creative discipline."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "City or studio base."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Short biography shown to visitors."
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional public contact email."
+        },
+        "contactCtaLabel": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Label for the primary contact action."
+        },
+        "linksSectionTitle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Heading for the social links section."
+        },
+        "gallerySectionTitle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Heading for the featured imagery section."
+        },
+        "footerNote": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Footer copyright or short closing line."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Avatar image URL, bundled asset path, or media:avatar reference."
+        },
+        "coverUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Cover banner image URL, bundled asset path, or media:cover reference."
+        },
+        "accentTheme": {
+          "type": "string",
+          "enum": ["cobalt", "ink", "crimson", "amber"],
+          "description": "10% focal accent color theme."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who updated the profile."
+        }
+      },
+      "required": [
+        "displayName",
+        "handle",
+        "roleTitle",
+        "location",
+        "bio",
+        "contactEmail",
+        "contactCtaLabel",
+        "linksSectionTitle",
+        "gallerySectionTitle",
+        "footerNote",
+        "avatarUrl",
+        "coverUrl",
+        "accentTheme",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "Individual social network or external link displayed on the public hub.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "instagram",
+            "tiktok",
+            "youtube",
+            "twitter",
+            "linkedin",
+            "github",
+            "behance",
+            "spotify",
+            "twitch",
+            "whatsapp",
+            "telegram",
+            "website",
+            "email",
+            "custom"
+          ],
+          "description": "Platform identifier for icon and styling."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Visible title of the link card."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional handle or brief context line."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(https?://|mailto:|tel:).+",
+          "description": "Destination URL."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the link is highlighted."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Controls public visibility; hidden links are readable only by admins."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort index for display ordering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update server timestamp."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who created the link."
+        }
+      },
+      "required": [
+        "platform",
+        "title",
+        "subtitle",
+        "url",
+        "featured",
+        "visible",
+        "order",
+        "createdAt",
+        "updatedAt",
+        "ownerId"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Editable showcase photography or visual highlight card.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Card title."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short caption or project credit."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Image URL, bundled asset path, or media:<id> reference."
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional target URL when clicked."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Controls public visibility."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update server timestamp."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID."
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "imageUrl",
+        "linkUrl",
+        "visible",
+        "order",
+        "createdAt",
+        "updatedAt",
+        "ownerId"
+      ]
+    },
+    "SiteMedia": {
+      "title": "SiteMedia",
+      "description": "Compressed client-uploaded image asset stored by slot ID.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 350000,
+          "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+          "description": "Compressed base64 image data URL."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"],
+          "description": "MIME type of the compressed image."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of upload."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID."
+        }
+      },
+      "required": ["dataUrl", "mimeType", "updatedAt", "updatedBy"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator role marker keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Publicly readable profile configuration (`main`), writable only by verified admins."
+    },
+    "/social_links/{linkId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "Social links collection; public visitors can read/list only `visible == true`, admins have full CRUD."
+    },
+    "/gallery_items/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Featured imagery cards; public visitors can read/list only `visible == true`, admins have full CRUD."
+    },
+    "/site_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/SiteMedia" },
+      "description": "Compressed uploaded image slots; publicly readable by document ID, writable only by verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID registry; users may only read their own record, and only the bootstrapped admin may manage entries."
+    }
+  }
+}

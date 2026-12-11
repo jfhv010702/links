@@ -1,0 +1,296 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'jfhv010702@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidWebUrl(val) {
+      return val is string && val.size() >= 1 && val.size() <= 500 && val.matches('^(https?://|mailto:|tel:).+');
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && val.size() <= 500 && (val == '' || val.matches('^(https?://|mailto:|tel:).+'));
+    }
+
+    function isValidImageRef(val) {
+      return val is string && val.size() >= 1 && val.size() <= 500 && val.matches('^(https?://.+|/src/assets/.+|media:[a-zA-Z0-9_\\-]+)$');
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+        'displayName',
+        'handle',
+        'roleTitle',
+        'location',
+        'bio',
+        'contactEmail',
+        'contactCtaLabel',
+        'linksSectionTitle',
+        'gallerySectionTitle',
+        'footerNote',
+        'avatarUrl',
+        'coverUrl',
+        'accentTheme',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'displayName',
+        'handle',
+        'roleTitle',
+        'location',
+        'bio',
+        'contactEmail',
+        'contactCtaLabel',
+        'linksSectionTitle',
+        'gallerySectionTitle',
+        'footerNote',
+        'avatarUrl',
+        'coverUrl',
+        'accentTheme',
+        'updatedAt',
+        'updatedBy'
+      ]) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 60 &&
+      data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 120 &&
+      data.location is string && data.location.size() <= 80 &&
+      data.bio is string && data.bio.size() <= 600 &&
+      data.contactEmail is string && data.contactEmail.size() <= 120 &&
+      data.contactCtaLabel is string && data.contactCtaLabel.size() <= 50 &&
+      data.linksSectionTitle is string && data.linksSectionTitle.size() <= 80 &&
+      data.gallerySectionTitle is string && data.gallerySectionTitle.size() <= 80 &&
+      data.footerNote is string && data.footerNote.size() <= 140 &&
+      isValidImageRef(data.avatarUrl) &&
+      isValidImageRef(data.coverUrl) &&
+      data.accentTheme in ['cobalt', 'ink', 'crimson', 'amber'] &&
+      data.updatedAt is timestamp && data.updatedAt == request.time &&
+      data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll([
+        'platform',
+        'title',
+        'subtitle',
+        'url',
+        'featured',
+        'visible',
+        'order',
+        'createdAt',
+        'updatedAt',
+        'ownerId'
+      ]) &&
+      data.keys().hasOnly([
+        'platform',
+        'title',
+        'subtitle',
+        'url',
+        'featured',
+        'visible',
+        'order',
+        'createdAt',
+        'updatedAt',
+        'ownerId'
+      ]) &&
+      data.platform in [
+        'instagram',
+        'tiktok',
+        'youtube',
+        'twitter',
+        'linkedin',
+        'github',
+        'behance',
+        'spotify',
+        'twitch',
+        'whatsapp',
+        'telegram',
+        'website',
+        'email',
+        'custom'
+      ] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.subtitle is string && data.subtitle.size() <= 120 &&
+      isValidWebUrl(data.url) &&
+      data.featured is bool &&
+      data.visible is bool &&
+      data.order is number && data.order >= 0 && data.order <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp && data.updatedAt == request.time &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+        'title',
+        'caption',
+        'imageUrl',
+        'linkUrl',
+        'visible',
+        'order',
+        'createdAt',
+        'updatedAt',
+        'ownerId'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'caption',
+        'imageUrl',
+        'linkUrl',
+        'visible',
+        'order',
+        'createdAt',
+        'updatedAt',
+        'ownerId'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.caption is string && data.caption.size() <= 200 &&
+      isValidImageRef(data.imageUrl) &&
+      isValidOptionalUrl(data.linkUrl) &&
+      data.visible is bool &&
+      data.order is number && data.order >= 0 && data.order <= 100 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp && data.updatedAt == request.time &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128;
+    }
+
+    function isValidSiteMedia(data) {
+      return data.keys().hasAll(['dataUrl', 'mimeType', 'updatedAt', 'updatedBy']) &&
+        data.keys().hasOnly(['dataUrl', 'mimeType', 'updatedAt', 'updatedBy']) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 10 &&
+        data.dataUrl.size() <= 350000 &&
+        data.dataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp'] &&
+        data.updatedAt is timestamp && data.updatedAt == request.time &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['role', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'createdAt']) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+    }
+
+    match /site_profile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main';
+      allow create: if isValidId(profileId) && profileId == 'main' && isAdmin() && isValidSiteProfile(incoming());
+      allow update: if isValidId(profileId) && profileId == 'main' && isAdmin() && isValidSiteProfile(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'handle',
+          'roleTitle',
+          'location',
+          'bio',
+          'contactEmail',
+          'contactCtaLabel',
+          'linksSectionTitle',
+          'gallerySectionTitle',
+          'footerNote',
+          'avatarUrl',
+          'coverUrl',
+          'accentTheme',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    match /social_links/{linkId} {
+      allow get: if isValidId(linkId) && (existing().visible == true || isAdmin());
+      allow list: if existing().visible == true || isAdmin();
+      allow create: if isValidId(linkId) && isAdmin() && isValidSocialLink(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().ownerId == request.auth.uid;
+      allow update: if isValidId(linkId) && isAdmin() && isValidSocialLink(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform',
+          'title',
+          'subtitle',
+          'url',
+          'featured',
+          'visible',
+          'order',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(linkId) && isAdmin();
+    }
+
+    match /gallery_items/{itemId} {
+      allow get: if isValidId(itemId) && (existing().visible == true || isAdmin());
+      allow list: if existing().visible == true || isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().ownerId == request.auth.uid;
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'caption',
+          'imageUrl',
+          'linkUrl',
+          'visible',
+          'order',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /site_media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow create: if isValidId(mediaId) && isAdmin() && isValidSiteMedia(incoming());
+      allow update: if isValidId(mediaId) && isAdmin() && isValidSiteMedia(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'mimeType', 'updatedAt', 'updatedBy']);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isBootstrappedAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminId) && isBootstrappedAdmin() && isValidAdminRecord(incoming());
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin() && adminId != request.auth.uid;
+    }
+  }
+}
